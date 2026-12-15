@@ -46,15 +46,18 @@ export function createScheduleObserver(storage){
   if(!verified)return {state:'unverified',changes:[]};
   if(events.length>MAX_ACTIVITIES)return {state:'large',changes:[]};
   const scope=selectionKey(saved),key=JSON.stringify([scope,week]);
-  if(!visits.has(key))visits.set(key,persisted.find(e=>e.scope===scope&&e.week===week)||{scope,week,at:now,events});
+  if(!visits.has(key))visits.set(key,persisted.find(e=>e.scope===scope&&e.week===week)||{scope,week,at:now,events,first:true});
   const baseline=visits.get(key),changes=compareSchedules(baseline.events,events,{replacements});
-  const fingerprint=JSON.stringify([key,events]);let stored=true;
+  const fingerprint=JSON.stringify([key,events,baseline.at,changes.length>0]);let stored=true;
   if(lastWrite!==fingerprint){
    const shared=read(storage);
-   persisted=[{scope,week,at:now,events},...(shared.length?shared:persisted).filter(e=>e.scope!==scope||e.week!==week)].slice(0,MAX_ENTRIES);
+   // Rendering the page does not acknowledge its changes. Keep the earlier
+   // snapshot across reloads until the visitor explicitly marks them as read.
+   const entry=changes.length?{scope,week,at:baseline.at,events:baseline.events}:{scope,week,at:now,events};
+   persisted=[entry,...(shared.length?shared:persisted).filter(e=>e.scope!==scope||e.week!==week)].slice(0,MAX_ENTRIES);
    try{storage.setItem(STORAGE_KEY,JSON.stringify({version:1,entries:persisted}));lastWrite=fingerprint;}catch{stored=false;}
   }
-  return {state:'ready',changes,at:baseline.at,stored,first:baseline.at===now};
+  return {state:'ready',changes,at:baseline.at,stored,first:baseline.first===true&&!changes.length};
  }
  function acknowledge(input){const key=JSON.stringify([selectionKey(input.saved),input.week]);visits.set(key,{scope:selectionKey(input.saved),week:input.week,at:input.now||Date.now(),events:input.events});return observe(input);}
  return {observe,acknowledge};
