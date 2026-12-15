@@ -7,19 +7,33 @@ import {activitySelection} from './activity-selections.js';
 const changesLabels={room:'Salla u ndryshua',cancelled:'Mësimi u anulua',moved:'Mësimi u zhvendos',rescheduled:'Orari u ndryshua',added:'Aktivitet i ri',removed:'Nuk shfaqet më në këtë javë',restored:'Mësimi u rikthye',updated:'Aktiviteti u përditësua'};
 export function createStudentExperience({context,t,label,dateLabel,timeLabel,language,openResource,openActivity,openHistorical,activityHref,addSelection,isSelected}){
  const $=id=>document.getElementById(id),observer=createScheduleObserver();
- let index=[],indexedData,indexedLanguage,lastInput,changeResult,changeScope='',changeLimit=20,announced=false;
+ let index=[],indexedData,indexedLanguage,lastInput,changeResult,changeScope='',changeLimit=20,announced=false,personalKind='';
+ const kinds={subgroups:'Zgjidhni grupet e studentëve',rooms:'Zgjidhni sallat',teachers:'Zgjidhni mësimdhënësit',activity:'Zgjidhni rezervimet',course:'Zgjidhni aktivitetet mësimore'};
+ function selectKind(kind,query=''){
+  if(!Object.hasOwn(kinds,kind))return;
+  personalKind=kind;$('scheduleSearch').value=query;renderSearch();$('scheduleSearch').focus({preventScroll:true});$('scheduleSearchPanel').scrollIntoView({block:'nearest'});
+ }
+ document.querySelectorAll('[data-personal-kind]').forEach(button=>button.onclick=()=>selectKind(button.dataset.personalKind));
  function renderSearch(){
   const {data,publicState,dates,personal}=context();if(!data)return;
   if(indexedData!==data||indexedLanguage!==language()){index=buildScheduleSearch(data,label);indexedData=data;indexedLanguage=language();}
   const bookings=publicState.status==='ready'?reservationEvents(publicState.rows,null,dates,data.days,data.times,'reservations').map(e=>({...e,canonicalTitle:e.t,t:bookingText(e,language()).title})):[];
-  const query=$('scheduleSearch').value.trim(),result=searchSchedules(index,query,{bookings});
-  const list=$('scheduleSearchResults');list.replaceChildren();list.hidden=!query;
-  $('scheduleSearchStatus').textContent=!query?'':result.total?t('Shfaqen {shown} nga {total} rezultate.',{shown:result.rows.length,total:result.total}):t('Nuk u gjet asnjë rezultat.');
+  $('personalSetup').hidden=!personal;$('scheduleSearchPanel').hidden=personal&&!personalKind;
+  $('personalReservationWeek').hidden=!personal||personalKind!=='activity';$('personalReservationDate').value=$('bookingDate').value;
+  $('scheduleSearch').placeholder=t(personal?'Shkruani emrin për të ngushtuar përzgjedhjet…':'P.sh. Psikologji edukimi, emri ose 127');
+  $('studentSearchHeading').textContent=t(personal?kinds[personalKind]||'Çfarë dëshironi të shtoni?':'Kërkoni në të gjitha oraret');
+  $('scheduleSearchLabel').textContent=t(personal?'Kërkoni brenda përzgjedhjes':'Lënda, mësimdhënësi, grupi ose salla');
+  document.querySelectorAll('[data-personal-kind]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.personalKind===personalKind)));
+  const query=$('scheduleSearch').value.trim(),result=searchSchedules(index,query,{bookings,kind:personal?personalKind:''});
+  const show=personal?Boolean(personalKind):Boolean(query),list=$('scheduleSearchResults');list.replaceChildren();list.hidden=!show;
+  $('scheduleSearchStatus').textContent=!show?'':personal&&personalKind==='activity'&&publicState.status!=='ready'?t('Duke ngarkuar rezervimet…'):personal&&personalKind==='activity'&&!result.total&&!query?t('Nuk ka rezervime në javën e zgjedhur.'):result.total?t('Shfaqen {shown} nga {total} rezultate.',{shown:result.rows.length,total:result.total}):t('Nuk u gjet asnjë rezultat.');
+  if(!show)return;
   for(const row of result.rows){
    const li=document.createElement('li'),button=document.createElement('button'),name=document.createElement('strong'),description=document.createElement('span');
    button.type='button';name.textContent=row.title;description.textContent=t({subgroups:'Grup studentësh',teachers:'Mësimdhënës',rooms:'Sallë',course:'Lëndë',activity:'Aktivitet i rezervuar'}[row.kind]);
    if(row.event){const e=row.event;description.textContent+=' · '+[e.date?dateLabel(e.date):t(data.days[e.d]),timeLabel(e),label(e.r),e.p,label(e.g)].filter(Boolean).join(' · ');}
    button.append(name,description);button.onclick=()=>{
+    if(personal&&!row.event){addSelection(row.target);return;}
     if(row.event){const date=row.event.date||dates.find(d=>dayIndex(data.days,new Date(d+'T12:00:00Z').getUTCDay())===row.event.d);openActivity({...row.event,date,savedSources:row.event.savedSources||[row.target]});}
     else openResource(row.target.kind,row.target.name);
     $('scheduleSearch').value='';renderSearch();
@@ -33,6 +47,7 @@ export function createStudentExperience({context,t,label,dateLabel,timeLabel,lan
    list.append(li);
   }
  }
+ $('personalReservationDate').addEventListener('change',event=>{if(!event.target.value)return;$('bookingDate').value=event.target.value;$('bookingDate').dispatchEvent(new Event('change'));});
  $('scheduleSearch').addEventListener('input',renderSearch);
  $('scheduleSearch').addEventListener('keydown',event=>{if(event.key==='ArrowDown'){const button=$('scheduleSearchResults').querySelector('button');if(button){event.preventDefault();button.focus();}}if(event.key==='Escape'){$('scheduleSearch').value='';renderSearch();}});
  $('scheduleSearchForm').addEventListener('submit',event=>{event.preventDefault();$('scheduleSearchResults').querySelector('button')?.click();});
@@ -67,7 +82,7 @@ export function createStudentExperience({context,t,label,dateLabel,timeLabel,lan
  }
  $('moreScheduleChanges').onclick=()=>{changeLimit+=20;renderChanges(changeResult);};
  $('acknowledgeScheduleChanges').onclick=()=>{if(lastInput?.verified)renderChanges(observer.acknowledge(lastInput));};
- return {render(){
+ return {selectKind,render(){
   const {data,saved,publicState,dates,personal}=context();if(!data)return;
   renderSearch();if(!personal)return;
   const events=combinedAgenda(saved,data,{dates,days:publicState.days,rows:publicState.rows,ready:publicState.status==='ready'});

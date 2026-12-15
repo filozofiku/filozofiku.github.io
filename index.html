@@ -158,8 +158,8 @@
     </div>
     <div class="eyebrow">Kalendari akademik · Universiteti i Prishtinës</div>
     <h1 id="pageTitle">Kalendari akademik</h1>
-    <p class="hero-p">Gjej orarin e grupit të studentëve, mësimdhënësit ose sallës. Kontrollo cilat salla janë të lira gjatë kohës që të nevojitet.</p>
-    <div class="hero-bottom">
+    <p id="heroDescription" class="hero-p">Gjej orarin e grupit të studentëve, mësimdhënësit ose sallës. Kontrollo cilat salla janë të lira gjatë kohës që të nevojitet.</p>
+    <div id="heroStatistics" class="hero-bottom">
       <span class="count" id="statSubgroups"></span>
       <span class="count" id="statTeachers"></span>
       <span class="count" id="statRooms"></span>
@@ -182,9 +182,22 @@
     <input type="date" id="bookingDate"></div>
   <p id="bookingStatus" role="status" aria-live="polite">Duke ngarkuar rezervimet…</p>
 
-  <section id="schedulesPanel" aria-labelledby="selectedTitle">
-    <section class="card filters student-search" aria-labelledby="studentSearchHeading"><h2 id="studentSearchHeading" class="section-heading">Kërkoni në të gjitha oraret</h2><form id="scheduleSearchForm" role="search"><label for="scheduleSearch">Lënda, mësimdhënësi, grupi ose salla</label><input id="scheduleSearch" type="search" autocomplete="off" placeholder="P.sh. Psikologji edukimi, emri ose 127" aria-controls="scheduleSearchResults" aria-describedby="scheduleSearchStatus"><p id="scheduleSearchStatus" class="student-search-status" role="status" aria-live="polite"></p><ul id="scheduleSearchResults" class="student-search-results" hidden></ul></form></section>
-    <section id="personalSchedules" class="card filters" aria-labelledby="savedHeading" hidden><h2 id="savedHeading" class="section-heading">Orari im</h2><p class="subheading">Shtoni orare të grupeve, mësimdhënësve, sallave ose aktivitete të veçanta. Mund të shtoni edhe aktivitete që mbivendosen. Zgjedhjet ruhen në këtë pajisje.</p><button id="showPersonalAgenda" class="tool-btn saved-agenda-action" type="button">Shihni javën e përbashkët</button><div id="savedSchedules" class="saved-schedules"></div><p id="savedFeedback" role="status"></p></section>
+  <section id="schedulesPanel" aria-label="Oraret">
+    <section id="personalSetup" class="personal-setup" aria-labelledby="personalSetupHeading" hidden>
+      <p class="personal-step">1 · Zgjidhni çfarë dëshironi të ndiqni</p>
+      <h2 id="personalSetupHeading">Ndërtoni orarin tuaj</h2>
+      <p class="personal-intro">Së pari zgjidhni grupet e studentëve, sallat, mësimdhënësit ose rezervimet që ju interesojnë. Vetëm pasi t’i shtoni, aktivitetet e tyre do të shfaqen në “Orari im”.</p>
+      <div class="personal-choices" role="group" aria-label="Çfarë dëshironi të shtoni?">
+        <button type="button" data-personal-kind="subgroups" aria-pressed="false"><span class="personal-choice-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3"/><path d="M2 21v-4a6 6 0 0 1 12 0v4m2-17a3 3 0 0 1 0 6m2 4a6 6 0 0 1 4 6"/></svg></span><strong>Grupet e studentëve</strong><span>Ndiqni aktivitetet e grupeve tuaja.</span></button>
+        <button type="button" data-personal-kind="rooms" aria-pressed="false"><span class="personal-choice-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M6 21V3h12v18M10 12h1"/></svg></span><strong>Sallat</strong><span>Ndiqni aktivitetet në sallat që zgjidhni.</span></button>
+        <button type="button" data-personal-kind="teachers" aria-pressed="false"><span class="personal-choice-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3"/><path d="M6 21v-4a6 6 0 0 1 12 0v4M3 12h3m12 0h3"/></svg></span><strong>Mësimdhënësit</strong><span>Ndiqni aktivitetet e mësimdhënësve tuaj.</span></button>
+        <button type="button" data-personal-kind="activity" aria-pressed="false"><span class="personal-choice-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-12 5 2 2 4-4"/></svg></span><strong>Rezervimet</strong><span>Zgjidhni rezervime të veçanta për këtë javë.</span></button>
+      </div>
+      <button type="button" class="personal-individual" data-personal-kind="course" aria-pressed="false">Ose zgjidhni një aktivitet mësimor të veçantë →</button>
+      <p class="personal-step personal-second-step">2 · Shtoni përzgjedhjet dhe shihni aktivitetet tuaja</p>
+    </section>
+    <section id="scheduleSearchPanel" class="card filters student-search" aria-labelledby="studentSearchHeading"><h2 id="studentSearchHeading" class="section-heading">Kërkoni në të gjitha oraret</h2><div id="personalReservationWeek" hidden><label for="personalReservationDate">Java e rezervimeve</label><input type="date" id="personalReservationDate"></div><form id="scheduleSearchForm" role="search"><label id="scheduleSearchLabel" for="scheduleSearch">Lënda, mësimdhënësi, grupi ose salla</label><input id="scheduleSearch" type="search" autocomplete="off" placeholder="P.sh. Psikologji edukimi, emri ose 127" aria-controls="scheduleSearchResults" aria-describedby="scheduleSearchStatus"><p id="scheduleSearchStatus" class="student-search-status" role="status" aria-live="polite"></p><ul id="scheduleSearchResults" class="student-search-results" hidden></ul></form></section>
+    <section id="personalSchedules" class="card filters" aria-labelledby="savedHeading" hidden><h2 id="savedHeading" class="section-heading">Përzgjedhjet tuaja</h2><p class="subheading">Aktivitetet e përzgjedhjeve tuaja shfaqen së bashku më poshtë. Mund të shtoni edhe aktivitete që mbivendosen. Zgjedhjet ruhen në këtë pajisje.</p><button id="showPersonalAgenda" class="tool-btn saved-agenda-action" type="button">Shihni javën e përbashkët</button><div id="savedSchedules" class="saved-schedules"></div><p id="savedFeedback" role="status"></p></section>
     <details id="scheduleChanges" class="card filters schedule-changes" hidden><summary>Ndryshimet që nga vizita e fundit<span id="scheduleChangesCount"></span></summary><p>Krahasimi përfshin javën e zgjedhur dhe oraret e ruajtura në këtë pajisje. Vizita e parë krijon pikën fillestare të krahasimit. Ndryshimet ruhen derisa t’i shënoni si të lexuara.</p><p id="scheduleChangesStatus" role="status"></p><p id="scheduleChangesStorage" role="status"></p><ol id="scheduleChangesList"></ol><button id="moreScheduleChanges" class="tool-btn" type="button" hidden>Shfaqni më shumë ndryshime</button> <button id="acknowledgeScheduleChanges" class="tool-btn" type="button" hidden>Shënoni si të lexuara</button></details>
     <div id="academicFilters" class="card filters">
       <h2 class="section-heading" id="scheduleHeading">Gjej orarin që të duhet</h2>
@@ -206,6 +219,8 @@
         </div>
       </div>
     </div>
+    <div id="personalEmpty" class="personal-empty" hidden><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></span><h2>Orari juaj është ende bosh</h2><p>Zgjidhni një kategori më sipër dhe shtoni së paku një përzgjedhje. Më pas këtu do të shfaqen aktivitetet tuaja.</p></div>
+    <section id="scheduleResults" aria-labelledby="selectedTitle">
     <div class="result-header">
       <div><h2 class="result-title" id="selectedTitle">Orari javor</h2><div class="result-meta" id="selectedMeta"></div><div class="room-features" id="roomFeatures" aria-label="Karakteristikat e sallës" hidden></div></div>
       <div class="tools" aria-label="Mënyra e shfaqjes">
@@ -228,6 +243,7 @@
       <div class="agenda" id="agendaView" hidden></div>
       <div class="legend" id="calendarNote"><div class="legend-items" aria-label="Kuptimi i ngjyrave"><span class="legend-item category-lecture"><span class="legend-swatch" aria-hidden="true"></span>Ligjërata obligative</span><span class="legend-item category-exercise"><span class="legend-swatch" aria-hidden="true"></span>Ushtrime obligative</span><span class="legend-item category-elective"><span class="legend-swatch" aria-hidden="true"></span>Lëndë zgjedhore</span><span class="legend-item category-public-reservation"><span class="legend-swatch" aria-hidden="true"></span>Rezervime në emailin javor</span><span class="legend-item category-private-reservation"><span class="legend-swatch" aria-hidden="true"></span>Rezervime pa email javor</span></div><p>Kliko një aktivitet për të parë të gjitha hollësitë.</p><p>Mësimi i anuluar shënohet me vija diagonale dhe mbetet në orar.</p></div>
     </div>
+    </section>
   </section>
 
   <section id="todayPanel" hidden aria-labelledby="todayHeading">
@@ -499,7 +515,7 @@ import {bookingText, localDate, overlaps, dayIndex, weekDates, reservationEvents
     for(const [id,target] of [['navPersonal','personal'],['navSchedules','schedules'],['navToday','today'],['navFree','free']]){
       $(id).classList.toggle('active',page===target);if(page===target)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');
     }
-    $('personalSchedules').hidden=page!=='personal';$('scheduleChanges').hidden=page!=='personal';$('academicFilters').hidden=page!=='schedules';
+    $('academicFilters').hidden=page!=='schedules';
     $('saveSchedule').hidden=page!=='personal'||state.type==='mine';
     $('pageTitle').textContent=t(page==='personal'?'Orari im':'Kalendari akademik');
     if(page==='today'){
@@ -666,6 +682,12 @@ import {bookingText, localDate, overlaps, dayIndex, weekDates, reservationEvents
     }
   }
   function display(){
+    const personal=state.page==='personal',empty=personal&&!savedSchedules.length;
+    $('schedulesPanel').classList.toggle('personal-calendar',personal);
+    $('heroStatistics').hidden=personal;$('heroDescription').textContent=t(personal?'Zgjidhni çfarë dëshironi të ndiqni dhe ndërtoni orarin tuaj personal.':'Gjej orarin e grupit të studentëve, mësimdhënësit ose sallës. Kontrollo cilat salla janë të lira gjatë kohës që të nevojitet.');
+    $('personalSchedules').hidden=!personal||empty;$('scheduleChanges').hidden=!personal||empty;
+    $('personalEmpty').hidden=!empty;$('scheduleResults').hidden=empty;
+    $('showPersonalAgenda').hidden=empty;
     renderSavedSchedules();
     experience.render();
     $('personalAgendaHint').hidden=state.type!=='mine'||savedSchedules.length>0;$('personalAgendaHint').textContent=t('Shtoni orare ose aktivitete për të krijuar orarin tuaj.');
@@ -883,6 +905,7 @@ import {bookingText, localDate, overlaps, dayIndex, weekDates, reservationEvents
   }
   function openResource(kind,name){
     if(!['rooms','teachers','subgroups','reservations'].includes(kind))return;
+    if(state.page==='personal'){experience.selectKind(kind==='reservations'?'activity':kind,name);return;}
     if(state.page!=='personal')switchPage('schedules',false);setCategory(kind);setEntityByName(name);setHash();$('selectedTitle').setAttribute('tabindex','-1');$('selectedTitle').focus({preventScroll:true});$('selectedTitle').scrollIntoView({block:'nearest'});
   }
   function openActivity(value){
