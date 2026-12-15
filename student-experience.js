@@ -2,13 +2,14 @@ import {dayIndex,reservationEvents,bookingText} from './booking-model.js';
 import {combinedAgenda} from './personal-agenda.js';
 import {activitySnapshot,createScheduleObserver,selectionKey} from './schedule-changes.js';
 import {buildScheduleSearch,searchSchedules} from './schedule-search.js';
+import {activitySelection} from './activity-selections.js';
 
 const changesLabels={room:'Salla u ndryshua',cancelled:'Mësimi u anulua',moved:'Mësimi u zhvendos',rescheduled:'Orari u ndryshua',added:'Aktivitet i ri',removed:'Nuk shfaqet më në këtë javë',restored:'Mësimi u rikthye',updated:'Aktiviteti u përditësua'};
-export function createStudentExperience({context,t,label,dateLabel,timeLabel,language,openResource,openActivity,openHistorical,activityHref}){
+export function createStudentExperience({context,t,label,dateLabel,timeLabel,language,openResource,openActivity,openHistorical,activityHref,addSelection,isSelected}){
  const $=id=>document.getElementById(id),observer=createScheduleObserver();
  let index=[],indexedData,indexedLanguage,lastInput,changeResult,changeScope='',changeLimit=20,announced=false;
  function renderSearch(){
-  const {data,publicState,dates}=context();if(!data)return;
+  const {data,publicState,dates,personal}=context();if(!data)return;
   if(indexedData!==data||indexedLanguage!==language()){index=buildScheduleSearch(data,label);indexedData=data;indexedLanguage=language();}
   const bookings=publicState.status==='ready'?reservationEvents(publicState.rows,null,dates,data.days,data.times,'reservations').map(e=>({...e,canonicalTitle:e.t,t:bookingText(e,language()).title})):[];
   const query=$('scheduleSearch').value.trim(),result=searchSchedules(index,query,{bookings});
@@ -22,7 +23,14 @@ export function createStudentExperience({context,t,label,dateLabel,timeLabel,lan
     if(row.event){const date=row.event.date||dates.find(d=>dayIndex(data.days,new Date(d+'T12:00:00Z').getUTCDay())===row.event.d);openActivity({...row.event,date,savedSources:row.event.savedSources||[row.target]});}
     else openResource(row.target.kind,row.target.name);
     $('scheduleSearch').value='';renderSearch();
-   };li.append(button);list.append(li);
+   };li.append(button);
+   if(personal){
+    const selection=row.event?activitySelection({...row.event,t:row.event.canonicalTitle||row.event.t},data.times,data):row.target;
+    const add=document.createElement('button');add.type='button';add.className='tool-btn search-add';add.dataset.addSelection='';
+    const selected=isSelected(selection);add.textContent=t(selected?'U shtua në orarin tim':'Shtoni në orarin tim');add.disabled=selected;add.setAttribute('aria-label',t(selected?'U shtua: {name}':'Shtoni {name} në orarin tim',{name:row.title}));
+    add.onclick=()=>{addSelection(selection);};li.append(add);
+   }
+   list.append(li);
   }
  }
  $('scheduleSearch').addEventListener('input',renderSearch);
@@ -60,11 +68,12 @@ export function createStudentExperience({context,t,label,dateLabel,timeLabel,lan
  $('moreScheduleChanges').onclick=()=>{changeLimit+=20;renderChanges(changeResult);};
  $('acknowledgeScheduleChanges').onclick=()=>{if(lastInput?.verified)renderChanges(observer.acknowledge(lastInput));};
  return {render(){
-  const {data,saved,publicState,dates}=context();if(!data)return;
+  const {data,saved,publicState,dates,personal}=context();if(!data)return;
+  renderSearch();if(!personal)return;
   const events=combinedAgenda(saved,data,{dates,days:publicState.days,rows:publicState.rows,ready:publicState.status==='ready'});
   const scope=JSON.stringify([selectionKey(saved),dates[0]]);if(scope!==changeScope){changeScope=scope;changeLimit=20;announced=false;}
   const replacements=publicState.status==='ready'?reservationEvents(publicState.rows,null,dates,data.days,data.times,'reservations').map(e=>activitySnapshot(e,data.times)):[];
   lastInput={saved,week:dates[0],events:events.map(e=>activitySnapshot(e,data.times)),verified:publicState.status==='ready'&&dates.every(date=>Object.hasOwn(publicState.days||{},date)),replacements};
-  renderChanges(observer.observe(lastInput));renderSearch();
+  renderChanges(observer.observe(lastInput));
  }};
 }

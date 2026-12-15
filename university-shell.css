@@ -126,6 +126,11 @@ legend{font-size:13px;font-weight:600;color:var(--ink-soft);padding:0 7px}
 #staff-access-status{color:var(--ink-soft)}
 #staff-access-identity{font-size:13px;overflow-wrap:anywhere}
 .staff-access-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.student-search-results li{display:flex;align-items:stretch;gap:10px;margin:8px 0}
+.student-search-results li>button:first-child{flex:1;min-width:0;margin:0}
+.student-search-results li>.search-add{width:auto;flex:0 0 170px;margin:0;text-align:center;align-self:center;background:var(--tint);color:var(--accent);font-weight:600}
+.student-search-results li>.search-add:disabled{background:#f5f5f8;color:var(--muted);cursor:default}
+@media(max-width:600px){.student-search-results li{flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}.student-search-results li>button:first-child,.student-search-results li>.search-add{flex-basis:100%;width:100%}.student-search-results li>.search-add{min-height:44px}}
 .staff-public-note{padding-top:20px;border-top:1px solid var(--line);color:var(--ink-soft)}
 @media(min-width:801px){.sidebar-collapsed .rail-staff-heading,.sidebar-collapsed .rail-staff-note,.sidebar-collapsed .rail-account{display:none}.sidebar-collapsed [data-staff-entry],.sidebar-collapsed [data-staff-only]:first-of-type{border-top-color:var(--line)}}
 @media(max-width:800px){a[data-staff-entry]{grid-column:1/-1}.rail-staff-heading,.rail-staff-note,.rail-account{grid-column:1/-1}.rail-staff-heading{margin-top:4px;padding-top:12px}.rail-account{display:flex;align-items:center;justify-content:space-between;gap:12px}.rail-account [data-staff-identity]{margin:0}.rail-staff-note{margin-bottom:4px}#staff-access h2{font-size:21px}}
