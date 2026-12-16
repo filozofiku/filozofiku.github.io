@@ -198,6 +198,18 @@
     </section>
     <section id="scheduleSearchPanel" class="card filters student-search" aria-labelledby="studentSearchHeading"><h2 id="studentSearchHeading" class="section-heading">Kërkoni në të gjitha oraret</h2><div id="personalReservationWeek" hidden><label for="personalReservationDate">Java e rezervimeve</label><input type="date" id="personalReservationDate"></div><form id="scheduleSearchForm" role="search"><label id="scheduleSearchLabel" for="scheduleSearch">Lënda, mësimdhënësi, grupi ose salla</label><input id="scheduleSearch" type="search" autocomplete="off" placeholder="P.sh. Psikologji edukimi, emri ose 127" aria-controls="scheduleSearchResults" aria-describedby="scheduleSearchStatus"><p id="scheduleSearchStatus" class="student-search-status" role="status" aria-live="polite"></p><ul id="scheduleSearchResults" class="student-search-results" hidden></ul></form></section>
     <section id="personalSchedules" class="card filters" aria-labelledby="savedHeading" hidden><h2 id="savedHeading" class="section-heading">Përzgjedhjet tuaja</h2><p class="subheading">Aktivitetet e përzgjedhjeve tuaja shfaqen së bashku më poshtë. Mund të shtoni edhe aktivitete që mbivendosen. Zgjedhjet ruhen në këtë pajisje.</p><button id="showPersonalAgenda" class="tool-btn saved-agenda-action" type="button">Shihni javën e përbashkët</button><div id="savedSchedules" class="saved-schedules"></div><p id="savedFeedback" role="status"></p></section>
+    <details id="studentEmailSubscriptions" class="card filters student-email-subscriptions" hidden>
+      <summary>Njoftime me email</summary>
+      <p>Abonohuni në një ose më shumë përzgjedhje. Do të merrni email për anulime, zhvendosje, ndryshime dhe rezervime të reja, edhe kur nuk e keni hapur faqen.</p>
+      <p>Vetëm me llogari të verifikuar @student.uni-pr.edu. Heqja e një përzgjedhjeje nga kjo pajisje nuk e ndal abonimin; menaxhojeni këtu.</p>
+      <p id="studentEmailIdentity"></p>
+      <button type="button" class="tool-btn" id="studentEmailLogin" disabled>Hyni me emailin studentor</button>
+      <button type="button" class="tool-btn" id="studentEmailLogout" hidden>Dilni nga llogaria studentore</button>
+      <fieldset id="studentEmailChoices" aria-label="Përzgjedhjet për njoftime"></fieldset>
+      <button type="button" class="tool-btn" id="studentEmailSave" hidden>Ruani abonimin</button>
+      <button type="button" class="tool-btn" id="studentEmailStop" hidden>Ndaloni të gjitha njoftimet</button>
+      <p id="studentEmailStatus" role="status" aria-live="polite"></p>
+    </details>
     <details id="scheduleChanges" class="card filters schedule-changes" hidden><summary>Ndryshimet që nga vizita e fundit<span id="scheduleChangesCount"></span></summary><p>Krahasimi përfshin javën e zgjedhur dhe oraret e ruajtura në këtë pajisje. Vizita e parë krijon pikën fillestare të krahasimit. Ndryshimet ruhen derisa t’i shënoni si të lexuara.</p><p id="scheduleChangesStatus" role="status"></p><p id="scheduleChangesStorage" role="status"></p><ol id="scheduleChangesList"></ol><button id="moreScheduleChanges" class="tool-btn" type="button" hidden>Shfaqni më shumë ndryshime</button> <button id="acknowledgeScheduleChanges" class="tool-btn" type="button" hidden>Shënoni si të lexuara</button></details>
     <div id="academicFilters" class="card filters">
       <h2 class="section-heading" id="scheduleHeading">Gjej orarin që të duhet</h2>
@@ -308,6 +320,7 @@
   import {readSavedSchedules,saveSchedules,preferredView,rememberView,isSavedActivity,MAX_SAVED_SCHEDULES} from './schedule-preferences.js';
   import {activitySelection,sameSelection} from './activity-selections.js';
   import {activityKey,combinedAgenda,deduplicateActivities} from './personal-agenda.js';
+  import {createStudentSubscriptions} from './student-subscriptions.js';
   import {createStudentExperience} from './student-experience.js';
   import {calendarActions} from "./calendar-export.js";
 import {bookingText, localDate, overlaps, dayIndex, weekDates, reservationEvents, bookingTimestamp, eventLanes, eventCategory, EVENT_CATEGORY_LABELS, replacementDetails} from './booking-model.js';
@@ -685,6 +698,8 @@ import {bookingText, localDate, overlaps, dayIndex, weekDates, reservationEvents
     const personal=state.page==='personal',empty=personal&&!savedSchedules.length;
     $('schedulesPanel').classList.toggle('personal-calendar',personal);
     $('heroStatistics').hidden=personal;$('heroDescription').textContent=t(personal?'Zgjidhni çfarë dëshironi të ndiqni dhe ndërtoni orarin tuaj personal.':'Gjej orarin e grupit të studentëve, mësimdhënësit ose sallës. Kontrollo cilat salla janë të lira gjatë kohës që të nevojitet.');
+    $('studentEmailSubscriptions').hidden=!personal;
+    studentSubscriptions.render();
     $('personalSchedules').hidden=!personal||empty;$('scheduleChanges').hidden=!personal||empty;
     $('personalEmpty').hidden=!empty;$('scheduleResults').hidden=empty;
     $('showPersonalAgenda').hidden=empty;
@@ -924,6 +939,7 @@ import {bookingText, localDate, overlaps, dayIndex, weekDates, reservationEvents
     const key=linkedActivity;linkedActivity=null;const event=allActivities().find(e=>activityKey(e)===key);
     if(event)openActivity(event);else{savedFeedbackKey='Aktiviteti nuk gjendet në javën e zgjedhur ose është ndryshuar. U hap orari përkatës.';$('savedFeedback').textContent=t(savedFeedbackKey);}
   }
+  const studentSubscriptions=createStudentSubscriptions({root:$('studentEmailSubscriptions'),context:()=>({saved:savedSchedules}),t,label:selectionName});
   const experience=createStudentExperience({context:()=>({data,saved:savedSchedules,publicState,dates:datesInView(),personal:state.page==='personal'}),addSelection,isSelected,t,label,dateLabel:displayDate,timeLabel:hours,language:getLanguage,openResource,openActivity,openHistorical,activityHref});
   $('showPersonalAgenda').onclick=()=>{switchPage('personal');setCategory('mine');$('selectedTitle').scrollIntoView({block:'nearest'});};
   $("refreshFiles").addEventListener("click",()=>window.location.reload());
