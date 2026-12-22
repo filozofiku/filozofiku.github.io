@@ -28,6 +28,31 @@ records the email-notification choice, and no email is sent. The event modal sho
 its type, selected resources, physical/online mode and safe HTTP(S) meeting link.
 Legacy room-only bookings continue to render.
 
+## Public and staff navigation
+
+Anonymous visitors see the three public destinations and a separate **Hyni për
+rezervime** entrance labelled for academic staff using `@uni-pr.edu` accounts.
+The booking app explains that account approval is required before sign-in. It
+preserves direct links to reservation management and preselected rooms, dates
+and times. Unapproved accounts can switch accounts or return to the timetable.
+
+`staff-navigation.js` restores the existing Firebase session on the public site
+and checks the signed-in user's own `users/{uid}` document. Only an account with
+`active: true` and role `teacher` or `admin` sees the two reservation links and
+sign-out controls. Both sites use this check, matching the existing Firestore
+rules, which remain authoritative.
+Staff with `canCancelAll: true` also see **Statistika dhe raporte** on every
+public and booking page. The reports link stays hidden for regular staff,
+unapproved or inactive accounts, and signed-out visitors.
+Access detection runs independently of the public timetable and booking feed.
+If it fails, visitors can still use the public pages and the staff entrance.
+
+Publish `staff-navigation.js`, `index.html`, `i18n.js`, `public-bookings.js` and
+`university-shell.css` together at the public site's root, alongside its existing
+assets. Publish the booking build through its existing workflow as well. Both
+sites must use the same Firebase project and origin to restore the same session;
+no new account permissions or security-rule changes are needed.
+
 ## Initial publication (historical setup)
 
 1. Review and deploy the updated `firestore.rules` from the booking repository:
@@ -59,6 +84,13 @@ The feed uses Firebase listeners and consumes Firestore reads for public visitor
 No Cloud Functions or paid server is required by this implementation.
 
 ## Checks
+
+Schedule comparisons use snapshots of the selected week and saved schedules in
+this browser. The first confirmed visit establishes a baseline; it cannot recover
+earlier edits from the booking history. Detected changes retain that baseline
+across reloads until **Shënoni si të lexuara** is selected. Page renders and live
+updates do not acknowledge changes. Storage is limited to four week/selection
+combinations, with at most 1,000 activities each.
 
 Run `node --test tests/booking-model.test.mjs` and `npm run build` in the booking
 repository. Security integration tests are in `tests/public-bookings.rules.mjs`;
@@ -114,8 +146,9 @@ its selection locally. `i18n.js` contains interface translations;
 `timetable-en.js` contains display translations for official courses and student
 programmes. Add translations there when new official names are introduced.
 Translated labels never replace resource names used for matching, URLs, or
-bookings. Personal names and organizer-written event titles/descriptions remain
-as entered. The booking application shares the language preference and uses
+bookings. Personal names remain as entered. Reservation titles and descriptions
+use the optional author-provided English version when English is selected, with
+Albanian fallback for each field. The booking application shares the language preference and uses
 `src/booking-i18n.js` for its interface. All outgoing email templates remain in
 Albanian. Calendar controls on the public site follow the selected language.
 
@@ -128,3 +161,34 @@ while serving the public timetable at `http://127.0.0.1:8765` (or `PREVIEW_URL`)
 The calendar action subscribes to one activity's read-only feed. Classes repeat weekly through 31 December 2026 at Europe/Tirane wall time; reservations do not repeat. Changes and cancellations appear when Google refreshes the subscription. Existing imported copies remain independent. Downloads are labelled as local snapshots.
 
 `calendar-config.json` supplies the separately deployed Apps Script `/exec` endpoint. See [`calendar-service/README.md`](../calendar-service/README.md) in the booking repository for deployment instructions. The endpoint uses only public data and has no email access. `calendar-classes.json` maps official activities to stable FET IDs. The public-site Actions workflow rebuilds this catalog on every deployment; when changing CSV metadata, regenerate it with the CSV before publishing to preserve original activity IDs.
+
+## Teksti i rezervimeve në dy gjuhë
+
+`title` dhe `description` janë teksti shqip; `titleEn` dhe `descriptionEn` janë
+versione opsionale të autorit. Orari, lista, pamja “Sot”, hollësitë dhe shkarkimi
+lokal i kalendarit përdorin gjuhën e zgjedhur. Për çdo fushë angleze që mungon,
+shfaqet teksti shqip. Rezervimet ekzistuese vazhdojnë të shfaqen pa migrim.
+
+## Visible date calendar
+
+`date-picker.js` and `date-picker.css` render a persistent, keyboard-accessible
+month calendar for the available-room date selector. `dates.js` provides written
+Albanian/English dates across week headings, event details, Today, availability,
+and the FET generation date. Month names render consistently without relying on
+the browser having Albanian locale data. Internal dates remain ISO strings.
+
+## University sign-in and semester boundary
+
+The application now requires university sign-in, including the guide. Verified
+`@uni-pr.edu` and `@student.uni-pr.edu` accounts can use the timetable and Orari im;
+approved staff retain their existing permissions. Unregistered university
+accounts receive student-level access. The raw files and existing calendar feeds
+remain public on GitHub Pages by explicit choice. See
+[`docs/student-access.md`](../docs/student-access.md) for current access behavior,
+deployment and checks; it supersedes historical anonymous/student-only access
+descriptions above. Publish the matching subscription rules and email worker.
+
+Udhëzuesi is the first sidebar destination. All application navigation stays
+vertical on desktop and phones. The root URL remains bare until a visitor makes
+a selection; explicit shared links still work. Regular weekly teaching ends on
+31 December 2026 in every dated view, even without live calendar metadata.
